@@ -1,0 +1,20 @@
+# Node vía nvm si no hay uno del sistema en el PATH.
+if ! command -v npm >/dev/null 2>&1; then
+  export NVM_DIR="$HOME/.nvm"
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+fi
+
+# Java vía el JDK portátil si no hay uno del sistema (lo necesitan los
+# emuladores de Firestore/Auth que usan test:rules y test:backend).
+if ! command -v java >/dev/null 2>&1; then
+  portable_jdk=$(find "$HOME/.local/share/java" -maxdepth 1 -type d -name 'jdk-*' 2>/dev/null | head -1)
+  if [ -n "$portable_jdk" ]; then
+    export JAVA_HOME="$portable_jdk"
+    export PATH="$JAVA_HOME/bin:$PATH"
+  fi
+fi
+
+npm run lint &&
+  npm run build &&
+  npm --prefix functions run build &&
+  npm test

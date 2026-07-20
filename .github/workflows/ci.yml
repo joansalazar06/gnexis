@@ -1,0 +1,50 @@
+name: CI
+
+# Solo integración continua: valida cada PR (lint + build + tests). No hace
+# deploy — eso se decide como un paso aparte más adelante.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Instalar dependencias (frontend)
+        run: npm ci
+
+      - name: Instalar dependencias (functions)
+        run: npm ci
+        working-directory: functions
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Build functions
+        run: npm run build
+        working-directory: functions
+
+      - name: Tests de frontend
+        run: npm run test:frontend
+
+      - name: Tests de reglas de Firestore
+        run: npm run test:rules
+
+      - name: Tests de backend (Cloud Functions)
+        run: npm run test:backend

@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Las mutaciones (crear/editar/borrar) pasan siempre por las Cloud Functions
+// callable (que usan el Admin SDK y no están sujetas a estas reglas). El
+// cliente solo puede leer sus propios documentos; toda escritura directa
+// desde el cliente queda bloqueada.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{collection}/{docId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+  }
+}
